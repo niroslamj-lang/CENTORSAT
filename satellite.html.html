@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ศูนย์ควบคุมภารกิจดาวเทียมและการสื่อสารข้ามทวีป DIY</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #070d1f; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+  .banner { max-width: 840px; width: 100%; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31102f 100%); border: 2px solid #00f5d4; border-radius: 16px; padding: 16px 20px; margin-bottom: 14px; text-align: center; }
+  .logo-bar { background: #ffffff; border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 12px; flex-wrap: wrap; }
+  .logo-sponsors { height: 62px; max-width: 100%; width: auto; object-fit: contain; }
+  .logo-divider { width: 2px; height: 48px; background: #cbd5e1; }
+  .logo-school { height: 70px; width: auto; object-fit: contain; }
+  .banner h1 { color: #00f5d4; font-size: 1.3rem; margin-bottom: 4px; }
+  .banner p { color: #a0c4ff; font-size: 0.88rem; }
+  .board { background: #111827; border: 2px solid #00f5d4; border-radius: 16px; padding: 18px; max-width: 840px; width: 100%; }
+  .lcd-frame { background: #1e293b; padding: 10px; border-radius: 10px; border: 3px solid #475569; margin-bottom: 14px; }
+  .lcd-screen { background: #9ef01a; color: #132a13; font-family: 'Courier New', monospace; font-weight: bold; padding: 10px 12px; border-radius: 6px; font-size: 1.02rem; line-height: 1.45; }
+  .mission-bar { background: #1e1b4b; border: 1px solid #6366f1; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .mission-title { color: #fbbf24; font-weight: bold; font-size: 0.95rem; margin-bottom: 3px; }
+  .mission-desc { color: #e2e8f0; font-size: 0.84rem; }
+  .mission-timer { background: #0f172a; border: 1px solid #f59e0b; color: #fbbf24; font-family: 'Courier New', monospace; font-size: 1.15rem; font-weight: bold; padding: 6px 12px; border-radius: 8px; }
+  .sim-box { position: relative; width: 100%; background: #030712; border: 2px solid #38bdf8; border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+  .sim-box.add-mode { border-color: #f59e0b; cursor: crosshair; }
+  canvas { display: block; width: 100%; height: 420px; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .panel { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+  .panel h3 { color: #00f5d4; font-size: 0.9rem; margin-bottom: 10px; border-bottom: 1px solid #1e293b; padding-bottom: 4px; }
+  .slider-row { margin-bottom: 8px; font-size: 0.82rem; color: #cbd5e1; }
+  .slider-row label { display: flex; justify-content: space-between; margin-bottom: 2px; }
+  input[type="range"] { width: 100%; accent-color: #00f5d4; cursor: pointer; }
+  .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px; }
+  button { font-family: inherit; border: none; border-radius: 7px; padding: 8px; font-size: 0.8rem; font-weight: bold; cursor: pointer; color: #fff; }
+  .b-rf { background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; }
+  .b-rf.active { background: #0284c7; color: #fff; }
+  .b-opt { background: #1e293b; border: 1px solid #ff003c; color: #ff003c; }
+  .b-opt.active { background: #dc2626; color: #fff; }
+  .b-util { background: #475569; }
+  .b-util.on { background: #d97706; color: #000; }
+  .b-mute { background: #0d9488; }
+  .b-mute.muted { background: #64748b; }
+  .b-add { background: #7c3aed; }
+  .b-add.active { background: #f59e0b; color: #000; }
+  .b-del { background: #dc2626; }
+  .field-lbl { font-size: 0.76rem; color: #94a3b8; margin-bottom: 2px; display: block; }
+  .gs-select, .txt-input { width: 100%; padding: 6px 8px; border-radius: 6px; background: #1e293b; color: #fff; border: 1px solid #475569; font-family: inherit; font-size: 0.82rem; margin-bottom: 6px; outline: none; }
+  .msg-input { font-family: 'Courier New', monospace; font-weight: bold; text-transform: uppercase; }
+  .b-auto { width: 100%; background: #f59e0b; color: #000; margin-bottom: 6px; font-size: 0.86rem; }
+  .b-auto.running { background: #ef4444; color: #fff; }
+  .b-up { background: #10b981; }
+  .b-down { background: #0284c7; }
+  .b-clr { background: #475569; }
+  .mission-creator { background: #0f172a; border: 1px solid #6366f1; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  .mission-creator h3 { color: #a5b4fc; font-size: 0.9rem; margin-bottom: 8px; border-bottom: 1px solid #1e293b; padding-bottom: 4px; }
+  .creator-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.8fr; gap: 6px; margin-bottom: 8px; }
+  .b-start-m { background: #6366f1; width: 100%; font-size: 0.86rem; }
+  .b-preset { background: #312e81; border: 1px solid #6366f1; font-size: 0.78rem; }
+  .log-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: #94a3b8; font-family: 'Courier New', monospace; max-height: 110px; overflow-y: auto; margin-bottom: 14px; }
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .info-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 0.82rem; line-height: 1.55; color: #cbd5e1; }
+  .info-box h3 { color: #00f5d4; font-size: 0.9rem; margin-bottom: 6px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+  .info-box ol, .info-box ul { padding-left: 18px; }
+  .info-box li { margin-bottom: 5px; }
+  @media (max-width: 650px) { .controls, .guide-grid, .creator-grid { grid-template-columns: 1fr; } .logo-divider { display: none; } }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="logo-bar">
+      <img src="logo-sponsors.png" alt="โลโก้โครงการ SATFINDER THAILAND" class="logo-sponsors">
+      <div class="logo-divider"></div>
+      <img src="logo-school.png" alt="โลโก้โรงเรียนธรรมวิทยามูลนิธิ" class="logo-school">
+    </div>
+    <h1>ศูนย์ควบคุมภารกิจดาวเทียมและการสื่อสารข้ามทวีป DIY</h1>
+    <p>โรงเรียนธรรมวิทยามูลนิธิ จังหวัดยะลา | โครงการ SATFINDER THAILAND</p>
+  </div>
+  <div class="board">
+    <div class="lcd-frame"><div class="lcd-screen"><div id="l1">MEM: EMPTY | BAT: 100% | SAT: 3</div><div id="l2">TX: TH-YALA -&gt; RX: EU-FRA</div><div id="l3">LATENCY: -- ms | RATE: --</div></div></div>
+    <div class="mission-bar">
+      <div><div class="mission-title" id="mTitle">ภารกิจปัจจุบัน: โหมดอิสระ (Free Sandbox)</div><div class="mission-desc" id="mDesc">ทดลองปรับวงโคจร เพิ่มสถานีภาคพื้นดิน หรือสร้างภารกิจด้านล่าง</div></div>
+      <div class="mission-timer" id="mTimer">TIME: ∞</div>
+    </div>
+    <div class="sim-box" id="simBox"><canvas id="simCanvas"></canvas></div>
+    <div class="controls">
+      <div class="panel">
+        <h3>1. ตั้งค่าวงโคจร ฟิสิกส์ และสถานี</h3>
+        <div class="slider-row"><label><span>จำนวนดาวเทียม</span><span id="satVal">3 ดวง</span></label><input type="range" id="satSlider" min="1" max="6" value="3"></div>
+        <div class="slider-row"><label><span>ความสูงวงโคจร</span><span id="altVal">550 km (95 นาที)</span></label><input type="range" id="altSlider" min="400" max="2000" step="50" value="550"></div>
+        <div class="slider-row"><label><span>ความเร็วจำลอง</span><span id="spdVal">1.0x</span></label><input type="range" id="spdSlider" min="0" max="4" step="0.5" value="1"></div>
+        <div class="btn-grid-2"><button class="b-rf active" id="btnRF">คลื่นวิทยุ (RF)</button><button class="b-opt" id="btnOpt">แสงเลเซอร์ (Laser)</button></div>
+        <div class="btn-grid-3"><button class="b-util" id="btnCloud">เมฆ: โปร่ง</button><button class="b-util" id="btnSpin">โลกหมุน: ปิด</button><button class="b-mute" id="btnMute">เสียง: เปิด</button></div>
+        <div class="btn-grid-2"><button class="b-add" id="btnAddGS">+ เพิ่มสถานี (คลิกโลก)</button><button class="b-del" id="btnDelGS">- ลบสถานีต้นทาง</button></div>
+      </div>
+      <div class="panel">
+        <h3>2. ควบคุมการรับ-ส่งข้อมูล (Tx &amp; Rx)</h3>
+        <label class="field-lbl">สถานีต้นทางส่งข้อมูลขึ้น (Uplink Tx):</label><select class="gs-select" id="txSelect"></select>
+        <label class="field-lbl">สถานีปลายทางรับข้อมูลลง (Downlink Rx):</label><select class="gs-select" id="rxSelect"></select>
+        <input type="text" class="txt-input msg-input" id="msgInput" value="SOS THAMVIYA" maxlength="14" placeholder="ข้อความส่งขึ้นดาวเทียม...">
+        <button class="b-auto" id="btnAuto">ตั้งเวลาส่งอัตโนมัติ (Auto Tx → Rx)</button>
+        <div class="btn-grid-3"><button class="b-up" id="btnUp">ส่งขึ้น (Tx)</button><button class="b-down" id="btnDown">รับลง (Rx)</button><button class="b-clr" id="btnClrMem">ล้างความจำ</button></div>
+      </div>
+    </div>
+    <div class="mission-creator">
+      <h3>3. ระบบสร้างภารกิจเอง (Custom Mission Builder)</h3>
+      <div class="creator-grid">
+        <div><label class="field-lbl">ข้อความเป้าหมาย:</label><input type="text" class="txt-input msg-input" id="mCustomMsg" value="RESCUE-01" maxlength="14"></div>
+        <div><label class="field-lbl">เงื่อนไขสัญญาณ:</label><select class="gs-select" id="mReqMode"><option value="ANY">RF หรือ Laser</option><option value="OPT">บังคับ Laser</option><option value="RF">บังคับ RF</option></select></div>
+        <div><label class="field-lbl">เวลาจำกัด (วินาที):</label><input type="number" class="txt-input" id="mTimeLimit" value="60" min="15" max="300"></div>
+        <div><label class="field-lbl">เริ่มภารกิจ:</label><button class="b-start-m" id="btnCreateM">เริ่มภารกิจ</button></div>
+      </div>
+      <div class="btn-grid-3">
+        <button class="b-preset" id="pM1">ภารกิจ 1: กู้ภัยข้ามทวีป</button>
+        <button class="b-preset" id="pM2">ภารกิจ 2: เลเซอร์ความเร็วสูง</button>
+        <button class="b-preset" id="pM3">โหมดอิสระ (Sandbox)</button>
+      </div>
+    </div>
+    <div class="log-box" id="logBox">&gt; ศูนย์ควบคุมพร้อมปฏิบัติการ: เลือกภารกิจตัวอย่าง หรือสร้างภารกิจของคุณเองด้านบน...</div>
+    <div class="guide-grid">
+      <div class="info-box">
+        <h3>วิธีการใช้งานและสร้างภารกิจ</h3>
+        <ol>
+          <li><strong>สร้างภารกิจเอง:</strong> เลือกสถานีต้นทาง (Tx) และปลายทาง (Rx) พิมพ์ข้อความเป้าหมาย เลือกเงื่อนไขสัญญาณและเวลาจำกัด แล้วกด <strong>เริ่มภารกิจ</strong></li>
+          <li><strong>ปฏิบัติภารกิจ:</strong> รอจังหวะดาวเทียมเข้ากรวยสัญญาณต้นทางแล้วกด <em>ส่งขึ้น (Tx)</em> จากนั้นรอโคจรถึงปลายทางแล้วกด <em>รับลง (Rx)</em> ให้ทันเวลา</li>
+          <li><strong>บริหารพลังงาน:</strong> การส่งข้อมูลใช้แบตเตอรี่ 15% ดาวเทียมจะชาร์จโซลาร์เซลล์อัตโนมัติเมื่ออยู่ฝั่งกลางวัน (ด้านซ้ายของโลก)</li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <h3>วิธีดูและอ่านค่าหน้าจอ</h3>
+        <ul>
+          <li><strong>แถบภารกิจด้านบน:</strong> แสดงเป้าหมายและเวลานับถอยหลัง หากทำสำเร็จจะขึ้น <strong>MISSION ACCOMPLISHED</strong></li>
+          <li><strong>เงาบนลูกโลก:</strong> ด้านซ้ายคือกลางวัน (ชาร์จแบตเตอรี่) ด้านขวาคือกลางคืน (ใช้พลังงานจากแบตเตอรี่)</li>
+          <li><strong>สีจุดสถานีและเส้นประ:</strong> จุดสีเขียวคือต้นทาง (Tx) จุดสีฟ้าคือปลายทาง (Rx) เส้นประเคลื่อนไหวคือการยิงข้อมูลกำลังทำงาน</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+<script>
+window.onload = function() {
+  const simBox = document.getElementById('simBox'), canvas = document.getElementById('simCanvas'), ctx = canvas.getContext('2d');
+  const l1 = document.getElementById('l1'), l2 = document.getElementById('l2'), l3 = document.getElementById('l3');
+  const mTitle = document.getElementById('mTitle'), mDesc = document.getElementById('mDesc'), mTimer = document.getElementById('mTimer');
+  const logBox = document.getElementById('logBox'), satSlider = document.getElementById('satSlider'), altSlider = document.getElementById('altSlider'), spdSlider = document.getElementById('spdSlider');
+  const satVal = document.getElementById('satVal'), altVal = document.getElementById('altVal'), spdVal = document.getElementById('spdVal');
+  const btnRF = document.getElementById('btnRF'), btnOpt = document.getElementById('btnOpt'), btnCloud = document.getElementById('btnCloud'), btnSpin = document.getElementById('btnSpin'), btnMute = document.getElementById('btnMute');
+  const txSelect = document.getElementById('txSelect'), rxSelect = document.getElementById('rxSelect'), msgInput = document.getElementById('msgInput');
+  const btnAuto = document.getElementById('btnAuto'), btnUp = document.getElementById('btnUp'), btnDown = document.getElementById('btnDown'), btnClrMem = document.getElementById('btnClrMem');
+  const btnAddGS = document.getElementById('btnAddGS'), btnDelGS = document.getElementById('btnDelGS');
+
+  let baseAngle = -1.2, earthRot = 0, satCount = 3, altKm = 550, simSpeed = 1, linkMode = 'RF';
+  let cloudy = false, earthSpin = false, addMode = false, isMuted = false;
+  let satMemory = '', satBattery = 100, activeBeam = null, beamTimer = 0, autoTask = null, audioCtx = null;
+  let mission = null, missionClock = null;
+
+  function playTone(type) {
+    if (isMuted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = new Array();
+      if (type === 'UP') { notes.push(523, 880); }
+      else if (type === 'DOWN') { notes.push(880, 659, 523); }
+      else if (type === 'WIN') { notes.push(523, 659, 784, 1046); }
+      else { notes.push(200); }
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type === 'ERR' ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+        gain.gain.setValueAtTime(0.16, now + idx * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.14);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.1); osc.stop(now + idx * 0.1 + 0.15);
+      });
+    } catch(e) {}
+  }
+
+  const palette = new Array('#10b981', '#38bdf8', '#f59e0b', '#ec4899', '#a855f7', '#f97316', '#14b8a6', '#eab308');
+  let stations = new Array(
+    { id: 'TH-YALA', deg: -65, color: '#10b981' },
+    { id: 'JP-TOKYO', deg: -20, color: '#38bdf8' },
+    { id: 'EU-FRA', deg: 155, color: '#f59e0b' },
+    { id: 'US-HOU', deg: -135, color: '#ec4899' },
+    { id: 'AU-SYD', deg: 45, color: '#a855f7' }
+  );
+
+  function addLog(text) {
+    const line = document.createElement('div');
+    line.textContent = '> ' + text;
+    logBox.prepend(line);
+  }
+
+  function refreshSelects(txIdx, rxIdx) {
+    const curTx = txIdx !== undefined ? txIdx : (parseInt(txSelect.value) || 0);
+    const curRx = rxIdx !== undefined ? rxIdx : (parseInt(rxSelect.value) || Math.min(2, stations.length - 1));
+    txSelect.innerHTML = ''; rxSelect.innerHTML = '';
+    stations.forEach((st, i) => {
+      const o1 = document.createElement('option'); o1.value = i; o1.textContent = (i + 1) + '. ' + st.id; txSelect.appendChild(o1);
+      const o2 = document.createElement('option'); o2.value = i; o2.textContent = (i + 1) + '. ' + st.id; rxSelect.appendChild(o2);
+    });
+    txSelect.value = Math.min(curTx, stations.length - 1);
+    rxSelect.value = Math.min(curRx, stations.length - 1);
+  }
+
+  function resize() { canvas.width = canvas.parentElement.clientWidth; canvas.height = 420; }
+  window.addEventListener('resize', resize); resize(); refreshSelects(0, 2);
+
+  function startMission(title, txIdx, rxIdx, msg, reqMode, timeSec) {
+    clearInterval(missionClock);
+    satMemory = ''; activeBeam = null; autoTask = null;
+    btnAuto.classList.remove('running'); btnAuto.textContent = 'ตั้งเวลาส่งอัตโนมัติ (Auto Tx → Rx)';
+    refreshSelects(txIdx, rxIdx); msgInput.value = msg;
+    mission = { title, txIdx, rxIdx, msg, reqMode, timeLeft: timeSec, uplinkDone: false };
+    const modeTxt = reqMode === 'OPT' ? 'บังคับ Laser' : (reqMode === 'RF' ? 'บังคับ RF' : 'RF หรือ Laser');
+    mTitle.textContent = 'ภารกิจ: ' + title;
+    mDesc.textContent = 'ส่ง "' + msg + '" จาก ' + stations[txIdx].id + ' → ' + stations[rxIdx].id + ' (' + modeTxt + ')';
+    mTimer.textContent = 'TIME: ' + timeSec + 's';
+    addLog('[เริ่มภารกิจ] ' + title);
+
+    missionClock = setInterval(() => {
+      if (!mission || simSpeed === 0) return;
+      mission.timeLeft--; mTimer.textContent = 'TIME: ' + mission.timeLeft + 's';
+      if (mission.timeLeft <= 0) {
+        clearInterval(missionClock); playTone('ERR');
+        mTitle.textContent = 'ภารกิจล้มเหลว (หมดเวลา)';
+        addLog('[ล้มเหลว] หมดเวลาปฏิบัติภารกิจ ' + mission.title);
+        mission = null;
+      }
+    }, 1000);
+  }
+
+  document.getElementById('btnCreateM').onclick = () => {
+    const tx = parseInt(txSelect.value), rx = parseInt(rxSelect.value);
+    if (tx === rx) { playTone('ERR'); addLog('[แจ้งเตือน] ต้นทางและปลายทางต้องไม่ซ้ำกัน'); return; }
+    const msg = document.getElementById('mCustomMsg').value.trim().toUpperCase() || 'MISSION-X';
+    const req = document.getElementById('mReqMode').value;
+    const sec = Math.max(15, Math.min(300, parseInt(document.getElementById('mTimeLimit').value) || 60));
+    startMission('กำหนดเอง (' + msg + ')', tx, rx, msg, req, sec);
+  };
+
+  document.getElementById('pM1').onclick = () => startMission('กู้ภัยข้ามทวีป (TH → EU)', 0, Math.min(2, stations.length - 1), 'SOS-THAMVIYA', 'ANY', 65);
+  document.getElementById('pM2').onclick = () => startMission('เลเซอร์ความเร็วสูง (JP → US)', Math.min(1, stations.length - 1), Math.min(3, stations.length - 1), 'LASER-10GBPS', 'OPT', 75);
+  document.getElementById('pM3').onclick = () => {
+    clearInterval(missionClock); mission = null;
+    mTitle.textContent = 'ภารกิจปัจจุบัน: โหมดอิสระ (Free Sandbox)';
+    mDesc.textContent = 'ทดลองปรับวงโคจร เพิ่มสถานีภาคพื้นดิน หรือสร้างภารกิจด้านล่าง';
+    mTimer.textContent = 'TIME: ∞'; addLog('กลับเข้าสู่โหมดอิสระ');
+  };
+
+  btnMute.onclick = () => { isMuted = !isMuted; btnMute.classList.toggle('muted', isMuted); btnMute.textContent = isMuted ? 'เสียง: ปิด' : 'เสียง: เปิด'; };
+  btnSpin.onclick = () => { earthSpin = !earthSpin; btnSpin.classList.toggle('on', earthSpin); btnSpin.textContent = earthSpin ? 'โลกหมุน: เปิด' : 'โลกหมุน: ปิด'; };
+  btnClrMem.onclick = () => { satMemory = ''; activeBeam = null; addLog('ล้างหน่วยความจำดาวเทียมแล้ว'); };
+
+  btnAddGS.onclick = () => {
+    if (stations.length >= 8) { addLog('[แจ้งเตือน] เพิ่มสถานีได้สูงสุด 8 แห่ง'); return; }
+    addMode = !addMode; simBox.classList.toggle('add-mode', addMode); btnAddGS.classList.toggle('active', addMode);
+    btnAddGS.textContent = addMode ? 'คลิกบนลูกโลก...' : '+ เพิ่มสถานี (คลิกโลก)';
+  };
+
+  btnDelGS.onclick = () => {
+    if (stations.length <= 2) { addLog('[แจ้งเตือน] ต้องมีสถานีอย่างน้อย 2 แห่ง'); return; }
+    const idx = parseInt(txSelect.value), removed = stations.splice(idx, 1)[0];
+    refreshSelects(0, 1); addLog('ลบสถานี ' + removed.id + ' แล้ว');
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!addMode) return;
+    const rect = canvas.getBoundingClientRect(), cx = canvas.width / 2, cy = canvas.height / 2;
+    const deg = Math.round(Math.atan2((e.clientY - rect.top) - cy, (e.clientX - rect.left) - cx) * 180 / Math.PI - earthRot);
+    const newId = 'GS-' + (stations.length + 1);
+    stations.push({ id: newId, deg, color: palette[stations.length % palette.length] });
+    addMode = false; simBox.classList.remove('add-mode'); btnAddGS.classList.remove('active');
+    btnAddGS.textContent = '+ เพิ่มสถานี (คลิกโลก)';
+    refreshSelects(parseInt(txSelect.value), stations.length - 1);
+    addLog('เพิ่มสถานีใหม่ ' + newId + ' เรียบร้อย');
+  });
+  satSlider.oninput = () => { satCount = parseInt(satSlider.value); satVal.textContent = satCount + ' ดวง'; };
+  altSlider.oninput = () => {
+    altKm = parseInt(altSlider.value);
+    const periodMin = Math.round((2 * Math.PI * Math.sqrt(Math.pow(6371 + altKm, 3) / 398600.4)) / 60);
+    altVal.textContent = altKm + ' km (' + periodMin + ' นาที)';
+  };
+  spdSlider.oninput = () => { simSpeed = parseFloat(spdSlider.value); spdVal.textContent = simSpeed.toFixed(1) + 'x'; };
+  btnRF.onclick = () => { linkMode = 'RF'; btnRF.classList.add('active'); btnOpt.classList.remove('active'); addLog('โหมด: คลื่นวิทยุ (RF)'); };
+  btnOpt.onclick = () => { linkMode = 'OPT'; btnOpt.classList.add('active'); btnRF.classList.remove('active'); addLog('โหมด: แสงเลเซอร์ (Laser)'); };
+  btnCloud.onclick = () => {
+    cloudy = !cloudy; btnCloud.classList.toggle('on', cloudy);
+    btnCloud.textContent = cloudy ? 'เมฆ: หนาทึบ' : 'เมฆ: โปร่ง';
+    addLog(cloudy ? 'คำเตือน: มีกลุ่มเมฆหนาปกคลุม' : 'สภาพอากาศปลอดโปร่ง');
+  };
+
+  btnAuto.onclick = () => {
+    if (autoTask) {
+      autoTask = null; btnAuto.classList.remove('running'); btnAuto.textContent = 'ตั้งเวลาส่งอัตโนมัติ (Auto Tx → Rx)';
+      addLog('ยกเลิกส่งอัตโนมัติแล้ว'); return;
+    }
+    const tx = parseInt(txSelect.value), rx = parseInt(rxSelect.value), msg = msgInput.value.trim().toUpperCase() || 'DATA_PKT';
+    autoTask = { stage: 'WAIT_TX', txIdx: tx, rxIdx: rx, msg };
+    btnAuto.classList.add('running'); btnAuto.textContent = 'ยกเลิกส่งอัตโนมัติ (กำลังรอ...)';
+    addLog('[AUTO] ตั้งเวลาส่ง "' + msg + '" จาก ' + stations[tx].id + ' → ' + stations[rx].id);
+  };
+
+  function getOrbitPx(earthR) { return earthR + 28 + ((altKm - 400) / 1600) * 68; }
+  function getStationPos(st, cx, cy, earthR) {
+    const rad = (st.deg + earthRot) * Math.PI / 180;
+    return { x: cx + Math.cos(rad) * earthR, y: cy + Math.sin(rad) * earthR, rad };
+  }
+
+  function getLinkMetrics(satX, satY, stPos, cx, cy, orbitR) {
+    const vx = satX - stPos.x, vy = satY - stPos.y, nx = stPos.x - cx, ny = stPos.y - cy, pxDist = Math.hypot(vx, vy);
+    const inRange = (vx * nx + vy * ny) > 0 && pxDist <= (linkMode === 'RF' ? orbitR * 1.4 : orbitR * 1.2);
+    const slantKm = Math.round(pxDist * ((6371 + altKm) / orbitR));
+    return { inRange, slantKm, latencyMs: (slantKm / 299.792).toFixed(2), rate: linkMode === 'OPT' ? (cloudy ? '0 Mbps (BLOCK)' : '10.0 Gbps') : '120 Mbps' };
+  }
+
+  function findBestSat(stIdx, sats, cx, cy, earthR, orbitR) {
+    const stPos = getStationPos(stations[stIdx], cx, cy, earthR);
+    let best = null;
+    sats.forEach((s, sIdx) => {
+      const m = getLinkMetrics(s.x, s.y, stPos, cx, cy, orbitR);
+      if (m.inRange && (!best || m.slantKm < best.m.slantKm)) best = { sIdx, m };
+    });
+    return best;
+  }
+
+  function execUp(stIdx, sIdx, text, m) {
+    if (satBattery < 15) { playTone('ERR'); addLog('[แบตเตอรี่ต่ำ] พลังงานไม่พอส่งข้อมูล'); return; }
+    if (mission && mission.reqMode !== 'ANY' && mission.reqMode !== linkMode) { playTone('ERR'); addLog('[ผิดเงื่อนไข] ภารกิจบังคับใช้ ' + mission.reqMode); return; }
+    satBattery = Math.max(0, satBattery - 15);
+    satMemory = text; activeBeam = { type: 'UP', stIdx, sIdx }; beamTimer = 65; playTone('UP');
+    if (mission && stIdx === mission.txIdx && text === mission.msg) mission.uplinkDone = true;
+    addLog('[UPLINK ↑] ' + stations[stIdx].id + ' → S' + (sIdx + 1) + ' "' + text + '" (' + m.latencyMs + ' ms)');
+  }
+
+  function execDown(stIdx, sIdx, m) {
+    if (satBattery < 15) { playTone('ERR'); addLog('[แบตเตอรี่ต่ำ] พลังงานไม่พอรับข้อมูล'); return; }
+    if (mission && mission.reqMode !== 'ANY' && mission.reqMode !== linkMode) { playTone('ERR'); addLog('[ผิดเงื่อนไข] ภารกิจบังคับใช้ ' + mission.reqMode); return; }
+    satBattery = Math.max(0, satBattery - 15);
+    activeBeam = { type: 'DOWN', stIdx, sIdx }; beamTimer = 65; playTone('DOWN');
+    addLog('[DOWNLINK ↓] S' + (sIdx + 1) + ' → ' + stations[stIdx].id + ' "' + satMemory + '" (' + m.rate + ')');
+
+    if (mission && mission.uplinkDone && stIdx === mission.rxIdx && satMemory === mission.msg) {
+      clearInterval(missionClock); playTone('WIN');
+      mTitle.textContent = 'ภารกิจสำเร็จ! (MISSION ACCOMPLISHED)';
+      mDesc.textContent = 'ส่งข้อมูล "' + mission.msg + '" สำเร็จ เหลือเวลา ' + mission.timeLeft + ' วินาที';
+      addLog('[สำเร็จ!] ปฏิบัติภารกิจ ' + mission.title + ' สำเร็จสมบูรณ์!');
+      mission = null;
+    }
+  }
+  function getSats(cx, cy, orbitR) {
+    const list = new Array();
+    for (let i = 0; i < satCount; i++) {
+      const a = baseAngle + (i * Math.PI * 2 / satCount);
+      list.push({ angle: a, x: cx + Math.cos(a) * orbitR, y: cy + Math.sin(a) * orbitR });
+    }
+    return list;
+  }
+
+  btnUp.onclick = () => {
+    const idx = parseInt(txSelect.value), cx = canvas.width / 2, cy = canvas.height / 2, earthR = 74, orbitR = getOrbitPx(earthR);
+    const best = findBestSat(idx, getSats(cx, cy, orbitR), cx, cy, earthR, orbitR);
+    if (!best) { playTone('ERR'); addLog('[ล้มเหลว] ไม่มีดาวเทียมในรัศมีของ ' + stations[idx].id); return; }
+    if (linkMode === 'OPT' && cloudy) { playTone('ERR'); addLog('[ล้มเหลว] แสงเลเซอร์ทะลุเมฆไม่ได้'); return; }
+    execUp(idx, best.sIdx, msgInput.value.trim().toUpperCase() || 'DATA_PKT', best.m);
+  };
+
+  btnDown.onclick = () => {
+    const idx = parseInt(rxSelect.value), cx = canvas.width / 2, cy = canvas.height / 2, earthR = 74, orbitR = getOrbitPx(earthR);
+    const best = findBestSat(idx, getSats(cx, cy, orbitR), cx, cy, earthR, orbitR);
+    if (!satMemory) { playTone('ERR'); addLog('[แจ้งเตือน] ไม่มีข้อมูลในดาวเทียม'); return; }
+    if (!best) { playTone('ERR'); addLog('[ล้มเหลว] ไม่มีดาวเทียมเหนือ ' + stations[idx].id); return; }
+    if (linkMode === 'OPT' && cloudy) { playTone('ERR'); addLog('[ล้มเหลว] แสงเลเซอร์ถูกเมฆบัง'); return; }
+    execDown(idx, best.sIdx, best.m);
+  };
+
+  function loop() {
+    const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, earthR = 74, orbitR = getOrbitPx(earthR);
+    ctx.clearRect(0, 0, w, h);
+
+    const sunGrad = ctx.createLinearGradient(0, 0, w * 0.65, 0);
+    sunGrad.addColorStop(0, 'rgba(253, 224, 71, 0.08)'); sunGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = sunGrad; ctx.fillRect(0, 0, w, h);
+
+    ctx.beginPath(); ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)'; ctx.setLineDash(new Array(5, 5)); ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash(new Array());
+
+    if (earthSpin) earthRot = (earthRot + 0.12 * simSpeed) % 360;
+
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, earthR, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#0369a1'; ctx.fillRect(cx - earthR, cy - earthR, earthR * 2, earthR * 2);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(earthRot * Math.PI / 180);
+    ctx.fillStyle = '#15803d';
+    ctx.beginPath(); ctx.arc(22, -25, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-32, 12, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(25, 28, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.48)'; ctx.fillRect(cx, cy - earthR, earthR, earthR * 2);
+    ctx.restore();
+
+    ctx.beginPath(); ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+    ctx.strokeStyle = addMode ? '#f59e0b' : '#38bdf8'; ctx.lineWidth = addMode ? 3 : 2; ctx.stroke();
+
+    if (cloudy) {
+      ctx.beginPath(); ctx.arc(cx, cy, earthR + 10, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)'; ctx.lineWidth = 7; ctx.setLineDash(new Array(12, 8)); ctx.stroke(); ctx.setLineDash(new Array());
+    }
+
+    baseAngle += 0.015 * Math.pow((6371 + 550) / (6371 + altKm), 1.5) * simSpeed;
+    const sats = getSats(cx, cy, orbitR), txIdx = parseInt(txSelect.value), rxIdx = parseInt(rxSelect.value);
+    let activeM = null, activeName = '', inSunCount = 0;
+
+    sats.forEach(s => { if (s.x < cx) inSunCount++; });
+    if (inSunCount > 0 && simSpeed > 0) satBattery = Math.min(100, satBattery + 0.04 * inSunCount * simSpeed);
+
+    if (sats.length > 1) {
+      ctx.beginPath(); sats.forEach((s, i) => { i === 0 ? ctx.moveTo(s.x, s.y) : ctx.lineTo(s.x, s.y); });
+      ctx.closePath(); ctx.strokeStyle = satMemory ? 'rgba(16, 185, 129, 0.25)' : 'rgba(148, 163, 184, 0.12)'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+
+    stations.forEach((st, i) => {
+      const pos = getStationPos(st, cx, cy, earthR), best = findBestSat(i, sats, cx, cy, earthR, orbitR);
+      if (best && (i === txIdx || i === rxIdx || !activeM)) { activeM = best.m; activeName = st.id; }
+
+      if (autoTask && best && !(linkMode === 'OPT' && cloudy) && satBattery >= 15) {
+        if (autoTask.stage === 'WAIT_TX' && i === autoTask.txIdx) { execUp(i, best.sIdx, autoTask.msg, best.m); autoTask.stage = 'WAIT_RX'; }
+        else if (autoTask.stage === 'WAIT_RX' && i === autoTask.rxIdx) {
+          execDown(i, best.sIdx, best.m); autoTask = null; btnAuto.classList.remove('running'); btnAuto.textContent = 'ตั้งเวลาส่งอัตโนมัติ (Auto Tx → Rx)';
+        }
+      }
+
+      if (best) {
+        ctx.beginPath(); ctx.moveTo(pos.x, pos.y); ctx.lineTo(sats[best.sIdx].x, sats[best.sIdx].y);
+        ctx.strokeStyle = linkMode === 'OPT' ? 'rgba(255, 0, 60, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = linkMode === 'OPT' ? 2 : 11; ctx.stroke();
+      }
+
+      const isSel = (i === txIdx || i === rxIdx);
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, isSel ? 7 : 5, 0, Math.PI * 2);
+      ctx.fillStyle = i === txIdx ? '#10b981' : (i === rxIdx ? '#38bdf8' : st.color); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.fillStyle = i === txIdx ? '#10b981' : (i === rxIdx ? '#38bdf8' : '#cbd5e1');
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(st.id + (i === txIdx ? ' (Tx)' : (i === rxIdx ? ' (Rx)' : '')), cx + Math.cos(pos.rad) * (earthR + 22) - 24, cy + Math.sin(pos.rad) * (earthR + 18));
+    });
+
+    if (beamTimer > 0 && activeBeam && stations[activeBeam.stIdx] && sats[activeBeam.sIdx]) {
+      beamTimer--;
+      const stPos = getStationPos(stations[activeBeam.stIdx], cx, cy, earthR), tSat = sats[activeBeam.sIdx];
+      ctx.beginPath(); ctx.moveTo(stPos.x, stPos.y); ctx.lineTo(tSat.x, tSat.y);
+      ctx.strokeStyle = linkMode === 'OPT' ? '#ff003c' : '#38bdf8'; ctx.lineWidth = linkMode === 'OPT' ? 3.5 : 6;
+      ctx.setLineDash(new Array(8, 6)); ctx.lineDashOffset = activeBeam.type === 'UP' ? -beamTimer * 2 : beamTimer * 2;
+      ctx.stroke(); ctx.setLineDash(new Array());
+    }
+
+    sats.forEach((s, idx) => {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle + Math.PI / 2);
+      ctx.fillStyle = s.x < cx ? '#38bdf8' : '#0369a1'; ctx.fillRect(-16, -3.5, 32, 7);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(-5, -6, 10, 12);
+      ctx.fillStyle = satMemory ? '#10b981' : '#ef4444';
+      ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.fillText('S' + (idx + 1), s.x + 10, s.y - 10);
+    });
+
+    l1.textContent = 'MEM: ' + (satMemory || 'EMPTY') + ' | BAT: ' + Math.round(satBattery) + '% | SAT: ' + satCount;
+    l2.textContent = 'TX:' + stations[txIdx].id + ' -> RX:' + stations[rxIdx].id;
+    l3.textContent = activeM ? (activeName + ': ' + activeM.latencyMs + 'ms | ' + activeM.rate) : 'LATENCY: -- ms | OUT OF RANGE';
+    requestAnimationFrame(loop);
+  }
+  loop();
+};
+</script>
+</body>
+</html>

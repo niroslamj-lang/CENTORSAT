@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สื่อสาธิตเรียนรู้วิทยุสื่อสารรูปแบบ Online</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #070d1f; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+  .banner { max-width: 840px; width: 100%; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31102f 100%); border: 2px solid #00f5d4; border-radius: 16px; padding: 16px 20px; margin-bottom: 14px; text-align: center; }
+  .logo-bar { background: #ffffff; border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 12px; flex-wrap: wrap; }
+  .logo-sponsors { height: 62px; max-width: 100%; width: auto; object-fit: contain; }
+  .logo-divider { width: 2px; height: 48px; background: #cbd5e1; }
+  .logo-school { height: 70px; width: auto; object-fit: contain; }
+  .banner h1 { color: #00f5d4; font-size: 1.3rem; margin-bottom: 4px; }
+  .banner p { color: #a0c4ff; font-size: 0.88rem; }
+  .board { background: #111827; border: 2px solid #00f5d4; border-radius: 16px; padding: 18px; max-width: 840px; width: 100%; }
+  .env-bar { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .dist-box { flex: 1; min-width: 200px; font-size: 0.84rem; color: #cbd5e1; }
+  .dist-box label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: #00f5d4; cursor: pointer; }
+  .env-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font-family: inherit; border: none; border-radius: 8px; padding: 8px 12px; font-size: 0.8rem; font-weight: bold; cursor: pointer; color: #fff; }
+  .b-mic { background: #10b981; }
+  .b-tts { background: #8b5cf6; }
+  .b-tts.on { background: #f59e0b; color: #000; }
+  .b-jam { background: #0284c7; }
+  .radios-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+  .radio-unit { background: #1e293b; border: 3px solid #475569; border-radius: 18px; padding: 15px; box-shadow: inset 0 0 15px rgba(0,0,0,0.6); }
+  .radio-unit.tx-active { border-color: #ef4444; box-shadow: 0 0 18px rgba(239, 68, 68, 0.4); }
+  .radio-unit.rx-active { border-color: #22c55e; box-shadow: 0 0 18px rgba(34, 197, 94, 0.4); }
+  .radio-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .unit-name { font-weight: bold; color: #00f5d4; font-size: 0.95rem; }
+  .leds { display: flex; gap: 6px; align-items: center; font-size: 0.7rem; color: #94a3b8; }
+  .led { width: 11px; height: 11px; border-radius: 50%; background: #334155; border: 1px solid #64748b; }
+  .led.tx.on { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+  .led.rx.on { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+  .led.busy.on { background: #eab308; box-shadow: 0 0 10px #eab308; }
+  .lcd { background: #9ef01a; color: #132a13; font-family: 'Courier New', monospace; font-weight: bold; padding: 10px; border-radius: 8px; border: 2px solid #3f6212; margin-bottom: 10px; }
+  .lcd-row1 { display: flex; justify-content: space-between; font-size: 0.95rem; border-bottom: 1px dashed #3f6212; padding-bottom: 4px; margin-bottom: 4px; }
+  .lcd-msg { font-size: 0.85rem; min-height: 36px; word-break: break-word; }
+  .sig-bars { display: flex; gap: 3px; align-items: flex-end; height: 14px; }
+  .bar { width: 4px; background: #4d7c0f; opacity: 0.3; }
+  .bar.on { opacity: 1; background: #132a13; }
+  .knobs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .knob-grp label { display: block; font-size: 0.72rem; color: #94a3b8; margin-bottom: 2px; }
+  select, input[type="text"], input[type="number"] { width: 100%; padding: 6px 8px; border-radius: 6px; background: #0f172a; color: #fff; border: 1px solid #475569; font-family: inherit; font-size: 0.82rem; outline: none; }
+  .freq-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .msg-box { margin-bottom: 8px; }
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .b-cw { background: #d97706; }
+  .b-speak { background: #6366f1; }
+  .ptt-btn { width: 100%; padding: 13px; border-radius: 10px; background: #dc2626; font-size: 0.92rem; user-select: none; box-shadow: 0 4px 0 #991b1b; }
+  .ptt-btn:active, .ptt-btn.holding { background: #991b1b; transform: translateY(3px); box-shadow: 0 1px 0 #7f1d1d; }
+  .log-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: #94a3b8; font-family: 'Courier New', monospace; max-height: 110px; overflow-y: auto; margin-bottom: 14px; }
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .info-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 0.82rem; line-height: 1.55; color: #cbd5e1; }
+  .info-box h3 { color: #00f5d4; font-size: 0.9rem; margin-bottom: 6px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+  .info-box ol, .info-box ul { padding-left: 18px; }
+  .info-box li { margin-bottom: 5px; }
+  @media (max-width: 650px) { .radios-grid, .guide-grid { grid-template-columns: 1fr; } .logo-divider { display: none; } }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="logo-bar">
+      <img src="logo-sponsors.png" alt="โลโก้โครงการ SATFINDER THAILAND" class="logo-sponsors">
+      <div class="logo-divider"></div>
+      <img src="logo-school.png" alt="โลโก้โรงเรียนธรรมวิทยามูลนิธิ" class="logo-school">
+    </div>
+    <h1>สื่อสาธิตการเรียนรู้วิทยุสื่อสารรูปแบบ Online</h1>
+    <p>โรงเรียนธรรมวิทยามูลนิธิ จังหวัดยะลา | โครงการ SATFINDER THAILAND  By SciMake</p>
+  </div>
+  <div class="board">
+    <div class="env-bar">
+      <div class="dist-box">
+        <label><span>ระยะห่างระหว่างเครื่อง</span><span id="distVal">1.5 กม. (ชัดเจนมาก)</span></label>
+        <input type="range" id="distSlider" min="0.5" max="10" step="0.5" value="1.5">
+      </div>
+      <div class="env-btns">
+        <button class="b-mic" id="btnMicTest">เปิดระบบเสียง / ไมค์</button>
+        <button class="b-tts on" id="btnAutoTTS">อ่านเสียงพูดอัตโนมัติ: เปิด</button>
+        <button class="b-jam" id="btnJam">จำลองคลื่นแทรก</button>
+      </div>
+    </div>
+    <div class="radios-grid">
+      <div class="radio-unit" id="unitA">
+        <div class="radio-top">
+          <span class="unit-name">เครื่อง A (ศูนย์ควบคุม)</span>
+          <div class="leds"><span>TX</span><div class="led tx" id="txA"></div><span>RX</span><div class="led rx" id="rxA"></div><span>BUSY</span><div class="led busy" id="busyA"></div></div>
+        </div>
+        <div class="lcd">
+          <div class="lcd-row1"><span id="statA">145.000 MHz | T00</span><div class="sig-bars" id="barsA"><div class="bar" style="height:4px"></div><div class="bar" style="height:7px"></div><div class="bar" style="height:10px"></div><div class="bar" style="height:14px"></div></div></div>
+          <div class="lcd-msg" id="msgA">READY (พร้อมรับ-ส่ง)</div>
+        </div>
+        <div class="knobs">
+          <div class="knob-grp"><label>ย่านความถี่ (Band)</label><select id="bandA"><option value="VHF">วิทยุสมัครเล่น (VHF 144-146)</option><option value="CB">เครื่องแดง (CB 245 MHz)</option><option value="VFO">ตั้งความถี่เอง (Custom)</option></select></div>
+          <div class="knob-grp"><label>รหัสโทน (CTCSS Tone)</label><select id="toneA"></select></div>
+        </div>
+        <div class="freq-row">
+          <select id="chA"></select>
+          <input type="number" id="freqInA" value="145.000" step="0.0125" min="136" max="470">
+        </div>
+        <div class="msg-box"><input type="text" id="inA" value="ทดสอบสัญญาณ ว.2 ว.8" placeholder="พิมพ์ข้อความ หรือพูดใส่ไมค์..."></div>
+        <div class="action-row">
+          <button class="b-cw" id="cwA">ส่งมอร์ส (CW)</button>
+          <button class="b-speak" id="spkA">อ่านข้อความออกเสียง</button>
+        </div>
+        <button class="ptt-btn" id="pttA">กดค้างเพื่อพูด (PTT - เครื่อง A)</button>
+      </div>
+      <div class="radio-unit" id="unitB">
+        <div class="radio-top">
+          <span class="unit-name">เครื่อง B (หน่วยภาคสนาม)</span>
+          <div class="leds"><span>TX</span><div class="led tx" id="txB"></div><span>RX</span><div class="led rx" id="rxB"></div><span>BUSY</span><div class="led busy" id="busyB"></div></div>
+        </div>
+        <div class="lcd">
+          <div class="lcd-row1"><span id="statB">145.000 MHz | T00</span><div class="sig-bars" id="barsB"><div class="bar" style="height:4px"></div><div class="bar" style="height:7px"></div><div class="bar" style="height:10px"></div><div class="bar" style="height:14px"></div></div></div>
+          <div class="lcd-msg" id="msgB">READY (พร้อมรับ-ส่ง)</div>
+        </div>
+        <div class="knobs">
+          <div class="knob-grp"><label>ย่านความถี่ (Band)</label><select id="bandB"><option value="VHF">วิทยุสมัครเล่น (VHF 144-146)</option><option value="CB">เครื่องแดง (CB 245 MHz)</option><option value="VFO">ตั้งความถี่เอง (Custom)</option></select></div>
+          <div class="knob-grp"><label>รหัสโทน (CTCSS Tone)</label><select id="toneB"></select></div>
+        </div>
+        <div class="freq-row">
+          <select id="chB"></select>
+          <input type="number" id="freqInB" value="145.000" step="0.0125" min="136" max="470">
+        </div>
+        <div class="msg-box"><input type="text" id="inB" value="รับทราบชัดเจน เปลี่ยน" placeholder="พิมพ์ข้อความ หรือพูดใส่ไมค์..."></div>
+        <div class="action-row">
+          <button class="b-cw" id="cwB">ส่งมอร์ส (CW)</button>
+          <button class="b-speak" id="spkB">อ่านข้อความออกเสียง</button>
+        </div>
+        <button class="ptt-btn" id="pttB">กดค้างเพื่อพูด (PTT - เครื่อง B)</button>
+      </div>
+    </div>
+    <div class="log-box" id="logBox">&gt; ระบบพร้อมทำงาน: กดปุ่มสีเขียว "เปิดระบบเสียง / ไมค์" ด้านบนก่อนเริ่มใช้งาน...</div>
+    <div class="guide-grid">
+      <div class="info-box">
+        <h3>วิธีการใช้งานและแก้ปัญหาเสียง</h3>
+        <ol>
+          <li><strong>เปิดระบบเสียงก่อนใช้งาน:</strong> กดปุ่มสีเขียว <em>เปิดระบบเสียง / ไมค์</em> ด้านบน 1 ครั้ง เพื่อให้เบราว์เซอร์เปิดลำโพงและไมโครโฟน</li>
+          <li><strong>พูดหรือพิมพ์ข้อความ:</strong> หากเปิดผ่านลิงก์เว็บ (HTTPS) สามารถพูดใส่ไมค์ตอนกด PTT ได้จริง แต่หากเปิดไฟล์จากเครื่องโดยตรงให้พิมพ์ข้อความในช่องแล้วกด PTT ระบบจะอ่านออกเสียงแทน</li>
+          <li><strong>ส่งรหัสมอร์ส (CW):</strong> พิมพ์ภาษาอังกฤษหรือตัวเลข (เช่น SOS) แล้วกดปุ่ม <em>ส่งมอร์ส (CW)</em></li>
+        </ol>
+      </div>
+      <div class="info-box">
+        <h3>หลักการทำงานของระบบวิทยุสื่อสาร</h3>
+        <ul>
+          <li><strong>ย่านความถี่ VHF 144–146 MHz:</strong> ย่านความถี่วิทยุสมัครเล่นสากล ใช้สำหรับติดต่อสื่อสารทางไกลและงานกู้ภัยฉุกเฉิน</li>
+          <li><strong>รหัสโทน CTCSS:</strong> ส่งคลื่นความถี่ต่ำแฝงไปกับเสียงพูด หากตั้งรหัสโทนตรงกันเครื่องรับถึงจะเปิดลำโพง ช่วยตัดคลื่นแทรกจากกลุ่มอื่น</li>
+          <li><strong>ไฟสถานะ:</strong> แดง = กำลังส่ง (TX) | เขียว = กำลังรับ (RX) | เหลือง = มีคลื่นความถี่แต่รหัสโทนไม่ตรง (BUSY)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+<script>
+window.onload = function() {
+  const bandA = document.getElementById('bandA'), bandB = document.getElementById('bandB');
+  const chA = document.getElementById('chA'), chB = document.getElementById('chB');
+  const freqInA = document.getElementById('freqInA'), freqInB = document.getElementById('freqInB');
+  const toneA = document.getElementById('toneA'), toneB = document.getElementById('toneB');
+  const statA = document.getElementById('statA'), statB = document.getElementById('statB');
+  const msgA = document.getElementById('msgA'), msgB = document.getElementById('msgB');
+  const inA = document.getElementById('inA'), inB = document.getElementById('inB');
+  const pttA = document.getElementById('pttA'), pttB = document.getElementById('pttB');
+  const distSlider = document.getElementById('distSlider'), distVal = document.getElementById('distVal');
+  const logBox = document.getElementById('logBox'), btnAutoTTS = document.getElementById('btnAutoTTS');
+
+  const vhfList = new Array('144.000', '144.500', '145.000', '145.250', '145.500', '145.750', '146.000');
+  const cbList = new Array('245.000', '245.0125', '245.025', '245.0375', '245.050', '245.0625', '245.075');
+  const tones = new Array('OFF (00)', '67.0 Hz (01)', '71.9 Hz (02)', '77.0 Hz (03)', '82.5 Hz (04)', '88.5 Hz (05)');
+  const MORSE = { A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....', I:'..', J:'.---', K:'-.-', L:'.-..', M:'--', N:'-.', O:'---', P:'.--.', Q:'--.-', R:'.-.', S:'...', T:'-', U:'..-', V:'...-', W:'.--', X:'-..-', Y:'-.--', Z:'--..', '0':'-----', '1':'.----', '2':'..---', '3':'...--', '4':'....-', '5':'.....', '6':'-....', '7':'--...', '8':'---..', '9':'----.' };
+
+  tones.forEach((t, i) => { toneA.add(new Option(t, i)); toneB.add(new Option(t, i)); });
+
+  let audioCtx = null, noiseNode = null, activeSender = null, spokenText = '', autoTTS = true, micGranted = false, lastRxA = '', lastRxB = '';
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognizer = null;
+
+  function unlockAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function addLog(text) {
+    const d = document.createElement('div'); d.textContent = '> ' + text; logBox.prepend(d);
+  }
+
+  function populateBand(bandEl, chEl, freqEl) {
+    chEl.innerHTML = '';
+    if (bandEl.value === 'VFO') {
+      chEl.add(new Option('พิมพ์ความถี่ช่องขวา ->', 'CUSTOM'));
+      freqEl.readOnly = false;
+    } else {
+      const list = bandEl.value === 'VHF' ? vhfList : cbList;
+      list.forEach((f, i) => chEl.add(new Option('CH0' + (i + 1) + ' (' + f + ')', f)));
+      chEl.value = bandEl.value === 'VHF' ? '145.000' : '245.000';
+      freqEl.value = chEl.value; freqEl.readOnly = true;
+    }
+    updateDisplay();
+  }
+
+  bandA.onchange = () => populateBand(bandA, chA, freqInA);
+  bandB.onchange = () => populateBand(bandB, chB, freqInB);
+  chA.onchange = () => { if (chA.value !== 'CUSTOM') freqInA.value = chA.value; updateDisplay(); };
+  chB.onchange = () => { if (chB.value !== 'CUSTOM') freqInB.value = chB.value; updateDisplay(); };
+  freqInA.oninput = freqInB.oninput = toneA.onchange = toneB.onchange = distSlider.oninput = updateDisplay;
+
+  function updateDisplay() {
+    const fA = parseFloat(freqInA.value || 145).toFixed(3), fB = parseFloat(freqInB.value || 145).toFixed(3);
+    statA.textContent = fA + ' MHz | T0' + toneA.value;
+    statB.textContent = fB + ' MHz | T0' + toneB.value;
+    const dist = parseFloat(distSlider.value);
+    const level = dist <= 2 ? 4 : (dist <= 4.5 ? 3 : (dist <= 7 ? 2 : (dist <= 9 ? 1 : 0)));
+    const stTxt = level === 4 ? 'ชัดเจนมาก' : (level >= 2 ? 'มีเสียงซ่า' : (level === 1 ? 'สัญญาณอ่อน' : 'ขาดการติดต่อ'));
+    distVal.textContent = dist.toFixed(1) + ' กม. (' + stTxt + ')';
+    new Array('barsA', 'barsB').forEach(id => {
+      const bars = document.getElementById(id).children;
+      for (let i = 0; i < 4; i++) bars[i].classList.toggle('on', i < level);
+    });
+  }
+
+  populateBand(bandA, chA, freqInA);
+  populateBand(bandB, chB, freqInB);
+
+  function speakText(txt) {
+    unlockAudio();
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      const voices = window.speechSynthesis.getVoices();
+      const thVoice = voices.find(v => v.lang.includes('th'));
+      if (thVoice) { u.voice = thVoice; u.lang = 'th-TH'; }
+      else { u.lang = 'en-US'; }
+      u.volume = 1.0; u.rate = 1.05; u.pitch = 1.1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  if (window.speechSynthesis) { window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
+
+  document.getElementById('btnMicTest').onclick = async () => {
+    unlockAudio();
+    speakText('ระบบเสียงวิทยุสื่อสารพร้อมใช้งาน');
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('No API');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+      micGranted = true;
+      document.getElementById('btnMicTest').textContent = 'เสียง & ไมค์: พร้อม';
+      addLog('[สำเร็จ] เปิดระบบเสียงและไมโครโฟนเรียบร้อยแล้ว');
+    } catch (err) {
+      micGranted = false;
+      document.getElementById('btnMicTest').textContent = 'ระบบเสียง: พร้อม (โหมดพิมพ์)';
+      addLog('[สำเร็จ] เปิดระบบเสียงลำโพงแล้ว (พิมพ์ข้อความแล้วกด PTT ได้เลย)');
+    }
+  };
+
+  btnAutoTTS.onclick = () => {
+    unlockAudio();
+    autoTTS = !autoTTS;
+    btnAutoTTS.classList.toggle('on', autoTTS);
+    btnAutoTTS.textContent = autoTTS ? 'อ่านเสียงพูดอัตโนมัติ: เปิด' : 'อ่านเสียงพูดอัตโนมัติ: ปิด';
+  };
+  if (SpeechRec) {
+    recognizer = new SpeechRec();
+    recognizer.lang = 'th-TH'; recognizer.continuous = true; recognizer.interimResults = true;
+    recognizer.onresult = (e) => {
+      let temp = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) temp += e.results[i][0].transcript;
+      spokenText = temp;
+      if (activeSender === 'A') inA.value = spokenText;
+      if (activeSender === 'B') inB.value = spokenText;
+    };
+  }
+
+  function startStatic(vol) {
+    unlockAudio();
+    try {
+      const bufSize = audioCtx.sampleRate * 2, buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      noiseNode = audioCtx.createBufferSource(); noiseNode.buffer = buffer; noiseNode.loop = true;
+      const g = audioCtx.createGain(); g.gain.value = vol;
+      noiseNode.connect(g); g.connect(audioCtx.destination); noiseNode.start();
+    } catch (e) {}
+  }
+
+  function stopStatic(roger) {
+    if (noiseNode) { try { noiseNode.stop(); noiseNode.disconnect(); } catch (e) {} noiseNode = null; }
+    if (roger && audioCtx) {
+      const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(1350, now); osc.frequency.setValueAtTime(980, now + 0.09);
+      g.gain.setValueAtTime(0.25, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.23);
+    }
+  }
+
+  function checkLink(isA) {
+    const dist = parseFloat(distSlider.value);
+    const sameFreq = Math.abs(parseFloat(freqInA.value) - parseFloat(freqInB.value)) < 0.001;
+    const sameTone = toneA.value === toneB.value || (isA ? toneB.value === '0' : toneA.value === '0');
+    return { dist, sameFreq, sameTone };
+  }
+
+  function beginTX(sender) {
+    if (activeSender) return;
+    unlockAudio();
+    activeSender = sender; spokenText = '';
+    const isA = sender === 'A', link = checkLink(isA);
+    document.getElementById(isA ? 'unitA' : 'unitB').classList.add('tx-active');
+    document.getElementById(isA ? 'txA' : 'txB').classList.add('on');
+    document.getElementById(isA ? 'pttA' : 'pttB').classList.add('holding');
+    (isA ? msgA : msgB).textContent = 'TX: กำลังส่งสัญญาณ...';
+    startStatic(Math.min(0.18, 0.04 + (link.dist / 10) * 0.12));
+
+    if (link.sameFreq && link.dist <= 9.0) {
+      if (link.sameTone) {
+        document.getElementById(isA ? 'unitB' : 'unitA').classList.add('rx-active');
+        document.getElementById(isA ? 'rxB' : 'rxA').classList.add('on');
+        (isA ? msgB : msgA).textContent = 'RX: กำลังรับสัญญาณ...';
+      } else {
+        document.getElementById(isA ? 'busyB' : 'busyA').classList.add('on');
+        (isA ? msgB : msgA).textContent = 'BUSY: รหัส CTCSS ไม่ตรง';
+      }
+    }
+    if (recognizer && micGranted) { try { recognizer.start(); } catch (e) {} }
+  }
+
+  function endTX(sender) {
+    if (activeSender !== sender) return;
+    activeSender = null;
+    if (recognizer) { try { recognizer.stop(); } catch (e) {} }
+    const isA = sender === 'A', link = checkLink(isA);
+    const text = (isA ? inA.value : inB.value).trim() || 'สัญญาณเสียงพูด';
+
+    new Array('unitA', 'unitB').forEach(id => document.getElementById(id).classList.remove('tx-active', 'rx-active'));
+    new Array('txA', 'txB', 'rxA', 'rxB', 'busyA', 'busyB').forEach(id => document.getElementById(id).classList.remove('on'));
+    new Array('pttA', 'pttB').forEach(id => document.getElementById(id).classList.remove('holding'));
+
+    const ok = link.sameFreq && link.sameTone && link.dist <= 9.0;
+    stopStatic(ok);
+    (isA ? msgA : msgB).textContent = 'ส่งแล้ว: ' + text;
+
+    if (ok) {
+      (isA ? msgB : msgA).textContent = 'ได้รับ: "' + text + '"';
+      if (isA) lastRxB = text; else lastRxA = text;
+      if (autoTTS) setTimeout(() => speakText(text), 250);
+      addLog('[สำเร็จ] เครื่อง ' + sender + ' → ' + (isA ? 'B' : 'A') + ' (' + parseFloat(freqInA.value).toFixed(3) + ' MHz): "' + text + '"');
+    } else if (!link.sameFreq) {
+      addLog('[คนละความถี่] เครื่อง A (' + freqInA.value + ') และ B (' + freqInB.value + ') ตั้งความถี่ไม่ตรงกัน');
+    } else if (!link.sameTone) {
+      (isA ? msgB : msgA).textContent = 'BLOCKED (CTCSS ไม่ตรง)';
+      addLog('[CTCSS ป้องกัน] ความถี่ตรงกันแต่รหัสโทนไม่ตรง ระบบตัดเสียงอัตโนมัติ');
+    } else {
+      addLog('[ระยะไกลเกินไป] สัญญาณไปไม่ถึงอีกเครื่อง');
+    }
+  }
+
+  async function sendMorse(sender) {
+    unlockAudio();
+    const isA = sender === 'A', link = checkLink(isA);
+    const raw = (isA ? inA.value : inB.value).toUpperCase().replace(/[^A-Z0-9]/g, '') || 'SOS';
+    const ok = link.sameFreq && link.sameTone && link.dist <= 9.0;
+    addLog('[CW Morse] เครื่อง ' + sender + ' ส่งรหัสมอร์สคำว่า "' + raw + '"');
+    if (ok) (isA ? msgB : msgA).textContent = 'CW RX: ' + raw;
+
+    for (let ch of raw.slice(0, 8)) {
+      const code = MORSE[ch]; if (!code) continue;
+      for (let s of code) {
+        const dur = s === '.' ? 90 : 240;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 780; g.gain.value = 0.25;
+        osc.connect(g); g.connect(audioCtx.destination); osc.start();
+        await new Promise(r => setTimeout(r, dur));
+        osc.stop(); osc.disconnect();
+        await new Promise(r => setTimeout(r, 80));
+      }
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+
+  pttA.onmousedown = () => beginTX('A'); pttA.onmouseup = () => endTX('A'); pttA.onmouseleave = () => endTX('A');
+  pttA.ontouchstart = (e) => { e.preventDefault(); beginTX('A'); }; pttA.ontouchend = (e) => { e.preventDefault(); endTX('A'); };
+  pttB.onmousedown = () => beginTX('B'); pttB.onmouseup = () => endTX('B'); pttB.onmouseleave = () => endTX('B');
+  pttB.ontouchstart = (e) => { e.preventDefault(); beginTX('B'); }; pttB.ontouchend = (e) => { e.preventDefault(); endTX('B'); };
+
+  document.getElementById('cwA').onclick = () => sendMorse('A');
+  document.getElementById('cwB').onclick = () => sendMorse('B');
+  document.getElementById('spkA').onclick = () => speakText(lastRxA || inA.value);
+  document.getElementById('spkB').onclick = () => speakText(lastRxB || inB.value);
+
+  document.getElementById('btnJam').onclick = () => {
+    startStatic(0.15);
+    new Array('busyA', 'busyB').forEach(id => document.getElementById(id).classList.add('on'));
+    msgA.textContent = toneA.value === '0' ? 'แทรก: "คลื่นรบกวนจากกลุ่มอื่น!"' : 'BUSY: ป้องกันคลื่นแทรกแล้ว';
+    msgB.textContent = toneB.value === '0' ? 'แทรก: "คลื่นรบกวนจากกลุ่มอื่น!"' : 'BUSY: ป้องกันคลื่นแทรกแล้ว';
+    if (toneA.value === '0' || toneB.value === '0') speakText('สัญญาณรบกวนจากกลุ่มอื่น');
+    addLog('[ทดสอบคลื่นแทรก] เครื่องที่เปิดรหัส CTCSS (T01-T05) จะไม่ถูกรบกวน');
+    setTimeout(() => { stopStatic(false); new Array('busyA', 'busyB').forEach(id => document.getElementById(id).classList.remove('on')); }, 1600);
+  };
+};
+</script>
+</body>
+</html>

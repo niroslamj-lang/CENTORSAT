@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ศูนย์รวมชุดสาธิตการสื่อสารและเทคโนโลยีอวกาศ DIY</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #070d1f; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px; min-height: 100vh; }
+  .banner { max-width: 860px; width: 100%; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31102f 100%); border: 2px solid #00f5d4; border-radius: 18px; padding: 22px 20px; margin-bottom: 24px; text-align: center; box-shadow: 0 10px 30px rgba(0, 245, 212, 0.15); }
+  .logo-bar { background: #ffffff; border-radius: 12px; padding: 12px 18px; display: flex; align-items: center; justify-content: center; gap: 22px; margin-bottom: 16px; flex-wrap: wrap; }
+  .logo-sponsors { height: 66px; max-width: 100%; width: auto; object-fit: contain; }
+  .logo-divider { width: 2px; height: 50px; background: #cbd5e1; }
+  .logo-school { height: 74px; width: auto; object-fit: contain; }
+  .banner h1 { color: #00f5d4; font-size: 1.5rem; margin-bottom: 6px; }
+  .banner p { color: #a0c4ff; font-size: 0.95rem; font-weight: 500; }
+  .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 860px; width: 100%; margin-bottom: 24px; }
+  .card { background: #111827; border: 2px solid #334155; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; text-decoration: none; color: #fff; }
+  .card:hover { border-color: #00f5d4; transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0, 245, 212, 0.2); }
+  .card-tag { display: inline-block; font-size: 0.75rem; font-weight: bold; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; width: fit-content; }
+  .tag-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+  .tag-blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }
+  .tag-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #9333ea; }
+  .tag-green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+  .card h2 { font-size: 1.15rem; color: #f8fafc; margin-bottom: 8px; }
+  .card p { font-size: 0.86rem; color: #94a3b8; line-height: 1.5; margin-bottom: 16px; }
+  .card-btn { background: #1e293b; color: #00f5d4; text-align: center; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 0.9rem; border: 1px solid #00f5d4; transition: 0.15s; }
+  .card:hover .card-btn { background: #00f5d4; color: #070d1f; }
+  .footer-note { max-width: 860px; width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px 18px; text-align: center; font-size: 0.85rem; color: #94a3b8; }
+  @media (max-width: 650px) { .portal-grid { grid-template-columns: 1fr; } .logo-divider { display: none; } }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="logo-bar">
+      <img src="logo-sponsors.png" alt="โลโก้โครงการ SATFINDER THAILAND" class="logo-sponsors">
+      <div class="logo-divider"></div>
+      <img src="logo-school.png" alt="โลโก้โรงเรียนธรรมวิทยามูลนิธิ" class="logo-school">
+    </div>
+    <h1>ศูนย์รวมชุดสาธิตการสื่อสารและเทคโนโลยีอวกาศ DIY</h1>
+    <p>โรงเรียนธรรมวิทยามูลนิธิ จังหวัดยะลา | โครงการ SATFINDER THAILAND</p>
+  </div>
+
+  <div class="portal-grid">
+    <a href="laser.html" class="card">
+      <div>
+        <span class="card-tag tag-red">1. Optical Communication</span>
+        <h2>ชุดสาธิตการสื่อสารด้วยแสงเลเซอร์และมอร์สโค้ด</h2>
+        <p>ทดลองยิงลำแสงเลเซอร์ส่งรหัสมอร์ส ถอดรหัสข้อความอัตโนมัติ และทดสอบสิ่งกีดขวางแนวสายตา (Line-of-Sight)</p>
+      </div>
+      <div class="card-btn">เข้าสู่ชุดสาธิตเลเซอร์ →</div>
+    </a>
+
+    <a href="radar.html" class="card">
+      <div>
+        <span class="card-tag tag-blue">2. BLE RSSI Positioning</span>
+        <h2>ชุดสาธิตเรดาร์ค้นหาสัญญาณ Bluetooth</h2>
+        <p>จำลองการค้นหาสัญญาณขอความช่วยเหลือ (SOS) ในอาคาร ปรับผังห้อง และวัดระยะทางจากความแรงสัญญาณ RSSI</p>
+      </div>
+      <div class="card-btn">เข้าสู่ชุดสาธิตเรดาร์ →</div>
+    </a>
+
+    <a href="satellite.html" class="card">
+      <div>
+        <span class="card-tag tag-purple">3. Satellite Constellation</span>
+        <h2>ศูนย์ควบคุมภารกิจดาวเทียมข้ามทวีป</h2>
+        <p>จำลองการโคจรดาวเทียมตามกฎเคปเลอร์ ตั้งภารกิจรับ-ส่งข้อมูลข้ามทวีป (Uplink/Downlink) ทั้งคลื่นวิทยุและแสงเลเซอร์</p>
+      </div>
+      <div class="card-btn">เข้าสู่ชุดสาธิตดาวเทียม →</div>
+    </a>
+
+    <a href="radio.html" class="card">
+      <div>
+        <span class="card-tag tag-green">4. VHF / CB Transceiver</span>
+        <h2>ชุดสาธิตวิทยุสื่อสารและระบบเข้ารหัส CTCSS</h2>
+        <p>ทดลองปรับความถี่ย่านวิทยุสมัครเล่น VHF / CB กดปุ่มพูด (PTT) ส่งรหัสมอร์ส CW และป้องกันคลื่นแทรกด้วยรหัสโทน</p>
+      </div>
+      <div class="card-btn">เข้าสู่ชุดสาธิตวิทยุสื่อสาร →</div>
+    </a>
+  </div>
+
+  <div class="footer-note">
+    คำแนะนำสำหรับผู้เข้าชม: เลือกกดที่การ์ดด้านบนเพื่อเข้าสู่ชุดจำลองแต่ละระบบ สามารถกดปุ่มย้อนกลับ (Back) บนเบราว์เซอร์เพื่อกลับมาหน้าเมนูหลักได้ตลอดเวลา
+  </div>
+</body>
+</html>
